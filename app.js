@@ -932,8 +932,10 @@ function render() {
         rest += (j > 1 ? ' ' : '') + q.san(mm);
         q = q.play(mm);
       }
-      candHtml.push((i + 1) + '.  <b>' + esc(pos.san(m, legal)) + '</b>   <span class="sc">' + Motor.scoreText(l, true) + '</span>' + (rest ? '     <span class="pv">' + esc(rest) + '</span>' : ''));
-      cands.push([m.from, m.to]);
+      // the first three numbers in their arrow's colour (28/11): green, yellow, red
+      const num = i < CAND_TEXT.length ? '<b style="color:' + CAND_TEXT[i] + '">' + (i + 1) + '.</b>' : (i + 1) + '.';
+      candHtml.push(num + '  <b>' + esc(pos.san(m, legal)) + '</b>   <span class="sc">' + Motor.scoreText(l, true) + '</span>' + (rest ? '     <span class="pv">' + esc(rest) + '</span>' : ''));
+      cands.push(i < 3 ? [m.from, m.to] : null);
     }
   }
   // tablero y barra

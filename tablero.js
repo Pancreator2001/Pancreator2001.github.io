@@ -140,6 +140,10 @@ function setBoardStyle(id) {
   WOOD = im;
 }
 
+/** Las flechas de las candidatas y el color de sus números en la lista (28/11): verde, amarilla y roja. */
+const CAND_COLORS = ['rgba(21,120,27,0.75)', 'rgba(232,178,0,0.75)', 'rgba(206,36,30,0.7)'];
+const CAND_TEXT = ['#15781B', '#C99A00', '#CE241E'];
+
 /** Prepara un lienzo a su tamaño en pantalla (nítido en pantallas de alta densidad); devuelve el contexto. */
 function fitCanvas(cv) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -245,7 +249,9 @@ function drawBoard(cv, o) {
     g.fillStyle = color;
     g.fill();
   };
-  if (o.cands) for (let i = o.cands.length - 1; i >= 0; i--) if (o.cands[i]) arrow(o.cands[i][0], o.cands[i][1], i === 0 ? 'rgba(31,99,200,0.63)' : 'rgba(31,99,200,0.43)', i === 0 ? 0.075 : 0.06);
+  // las candidatas (28/11, pedido por el usuario: la primera verde, la segunda amarilla, la tercera roja; tres como mucho,
+  // la tercera primero para que la mejor quede encima)
+  if (o.cands) for (let i = Math.min(o.cands.length, CAND_COLORS.length) - 1; i >= 0; i--) if (o.cands[i]) arrow(o.cands[i][0], o.cands[i][1], CAND_COLORS[i], i === 0 ? 0.075 : 0.065);
   if (o.move) arrow(o.move[0], o.move[1], 'rgba(30,122,50,0.71)', 0.09);
   // la nota de la última jugada: un círculo en la esquina de su casilla de llegada
   const gr = o.last && GRADE[o.last.label];
