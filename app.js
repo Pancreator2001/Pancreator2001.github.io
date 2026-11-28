@@ -14,7 +14,7 @@ const GREEN = '#2E9D44', AMBER = '#E09A00', RED = '#C8402F', GREY = '#9A948A';
 
 const S = {
   partida: new Partida(), humanWhite: true, level: 1100, variety: true, pause: 2,
-  barOn: true, materialOn: true, candCount: 5, clockCtl: ChessClock.USED, flipped: false,
+  barOn: true, materialOn: true, arrowsOn: true, candCount: 5, clockCtl: ChessClock.USED, flipped: false,
   maiaMove: null, thinking: false, thinkId: 0, settingUp: false, over: null, result: null,
   physical: null, sel: -1, liftRef: null, lifted: new Array(64).fill(false),
   info: '', infoClass: '', undo: null, undoPaused: false, illegal: null,
@@ -46,6 +46,7 @@ const SND = { ctx: null, buf: {}, on: true, count: -1, key: '' };   // el sonido
   if (p.pause >= 0 && p.pause <= 10) S.pause = p.pause;
   if (typeof p.barOn === 'boolean') S.barOn = p.barOn;
   if (typeof p.materialOn === 'boolean') S.materialOn = p.materialOn;
+  if (typeof p.arrowsOn === 'boolean') S.arrowsOn = p.arrowsOn;
   if (p.candCount >= 0 && p.candCount <= 5) S.candCount = p.candCount;
   if (CLOCKS.includes(p.clockCtl)) S.clockCtl = p.clockCtl;
   setPieceSet(p.pieces || 'staunton');
@@ -54,7 +55,7 @@ const SND = { ctx: null, buf: {}, on: true, count: -1, key: '' };   // el sonido
   S.flipped = !S.humanWhite;
 })();
 function savePrefs() {
-  store('maia-web', { level: S.level, humanWhite: S.humanWhite, variety: S.variety, pause: S.pause, barOn: S.barOn, materialOn: S.materialOn, candCount: S.candCount, clockCtl: S.clockCtl, pieces: pieceSet, board: boardStyle, sound: SND.on });
+  store('maia-web', { level: S.level, humanWhite: S.humanWhite, variety: S.variety, pause: S.pause, barOn: S.barOn, materialOn: S.materialOn, arrowsOn: S.arrowsOn, candCount: S.candCount, clockCtl: S.clockCtl, pieces: pieceSet, board: boardStyle, sound: SND.on });
 }
 
 /** La partida en curso, para seguirla si se cierra o recarga la página (como la app: si el tablero coincide). */
@@ -942,7 +943,7 @@ function render() {
   geo = drawBoard($('board'), {
     board: shown, flipped: S.flipped, lit: viewed ? null : undoLit() || S.illegal || maiaLit(),
     move: viewed ? null : backTo ? S.undo.arrow : S.maiaMove ? [S.maiaMove.m.from, S.maiaMove.m.to] : S.fixArrow,
-    cands: S.candCount > 0 && !backTo && !editing && !viewed && !S.fixArrow ? cands : null, last: editing ? null : last,
+    cands: S.candCount > 0 && S.arrowsOn && !backTo && !editing && !viewed && !S.fixArrow ? cands : null,   // («Flechas», 28/11) last: editing ? null : last,
     sel: viewed ? -1 : S.sel, targets: viewed ? null : S.targets, drag: viewed ? null : S.drag,
   });
   $('bar').style.display = S.barOn ? '' : 'none';
@@ -1197,6 +1198,7 @@ $('color').value = S.humanWhite ? 'w' : 'b';
 $('variety').checked = S.variety;
 $('chkBar').checked = S.barOn;
 $('chkMaterial').checked = S.materialOn;
+$('chkArrows').checked = S.arrowsOn;
 
 $('level').onchange = () => {
   S.level = +$('level').value; savePrefs();
@@ -1213,6 +1215,8 @@ $('pause').onchange = () => { S.pause = +$('pause').value; savePrefs(); };
 $('variety').onchange = () => { S.variety = $('variety').checked; savePrefs(); };
 $('chkBar').onchange = () => { S.barOn = $('chkBar').checked; savePrefs(); analyze(); layout(); };
 $('chkMaterial').onchange = () => { S.materialOn = $('chkMaterial').checked; savePrefs(); scheduleRender(); };
+// las flechas de las candidatas en el tablero, sí o no (28/11, pedido por el usuario, como en Windows)
+$('chkArrows').onchange = () => { S.arrowsOn = $('chkArrows').checked; savePrefs(); scheduleRender(); };
 $('candCount').onchange = () => { S.candCount = +$('candCount').value; savePrefs(); analyze(); layout(); };
 $('clockSel').onchange = () => { S.clockCtl = $('clockSel').value; savePrefs(); clock.setControl(S.clockCtl); updateClock(); log('Reloj: ' + clockName(S.clockCtl) + '.'); scheduleRender(); };
 $('pieceSel').onchange = () => { setPieceSet($('pieceSel').value); savePrefs(); scheduleRender(); };
