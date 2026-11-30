@@ -943,7 +943,9 @@ function render() {
   geo = drawBoard($('board'), {
     board: shown, flipped: S.flipped, lit: viewed ? null : undoLit() || S.illegal || maiaLit(),
     move: viewed ? null : backTo ? S.undo.arrow : S.maiaMove ? [S.maiaMove.m.from, S.maiaMove.m.to] : S.fixArrow,
-    cands: S.candCount > 0 && S.arrowsOn && !backTo && !editing && !viewed && !S.fixArrow ? cands : null,   // («Flechas», 28/11) last: editing ? null : last,
+    cands: S.candCount > 0 && S.arrowsOn && !backTo && !editing && !viewed && !S.fixArrow ? cands : null,   // («Flechas», 28/11)
+    // the last move coloured by its grade, with the grade's circle (30/11: a comment had swallowed this line since 28/11)
+    last: editing ? null : last,
     sel: viewed ? -1 : S.sel, targets: viewed ? null : S.targets, drag: viewed ? null : S.drag,
   });
   $('bar').style.display = S.barOn ? '' : 'none';
