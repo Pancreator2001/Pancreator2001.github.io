@@ -144,6 +144,91 @@ function setBoardStyle(id) {
 const CAND_COLORS = ['rgba(21,120,27,0.75)', 'rgba(232,178,0,0.75)', 'rgba(206,36,30,0.7)'];
 const CAND_TEXT = ['#15781B', '#C99A00', '#CE241E'];
 
+/**
+ * El marco (30/11, pedido por el usuario: "de color madera, pero distinto al del tablero", "un tanto oscura", y luego
+ * algo más claro): cuatro listones a inglete con la veta a lo largo, una línea oscura fina junto a las casillas y un filo
+ * claro por fuera. Caoba de tono medio; nogal con los tableros rojizos (cerezo, caoba, palisandro), para que nunca sea la
+ * madera del tablero. Se dibuja una vez por tamaño y madera.
+ */
+let frameCache = null, frameKey = '';
+function frameCanvas(side, f, warm) {
+  const key = side + '|' + f + '|' + warm;
+  if (frameCache && key === frameKey) return frameCache;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = Math.max(1, side);
+  const g = cv.getContext('2d'), s = side;
+  const light = warm ? [126, 96, 73] : [149, 80, 47], dark = warm ? [78, 56, 40] : [94, 44, 22], vein = warm ? '42,26,16' : '58,22,8';
+  const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v * (1 - t) + b[i] * t)).join(',') + ')';
+  const outer = new Path2D();
+  outer.roundRect(0, 0, s, s, f * 0.5);
+  const strips = [
+    [[0, 0], [s, 0], [s - f, f], [f, f]],                  // arriba
+    [[f, s - f], [s - f, s - f], [s, s], [0, s]],          // abajo
+    [[0, 0], [f, f], [f, s - f], [0, s]],                  // izquierda
+    [[s - f, f], [s, 0], [s, s], [s - f, s - f]],          // derecha
+  ];
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  strips.forEach((q, k) => {
+    const across = k < 2;
+    g.save();
+    g.clip(outer);
+    const strip = new Path2D();
+    strip.moveTo(q[0][0], q[0][1]); q.slice(1).forEach(p => strip.lineTo(p[0], p[1])); strip.closePath();
+    g.clip(strip);
+    // la base del listón: algo más clara en los lados que reciben la luz (arriba e izquierda)
+    const lit = k === 0 || k === 2;
+    const a = lit ? mix(light, light, 0) : mix(light, dark, 0.35), z = lit ? mix(light, dark, 0.55) : mix(dark, dark, 0);
+    const b0 = k === 0 || k === 2 ? 0 : s - f;
+    const gr = across ? g.createLinearGradient(0, b0, 0, b0 + f) : g.createLinearGradient(b0, 0, b0 + f, 0);
+    gr.addColorStop(0, a); gr.addColorStop(1, z);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, s, s);
+    // las vetas: líneas onduladas a lo largo del listón, de distinto grosor y oscuridad, y alguna clara
+    const veins = Math.max(6, Math.floor(f / 2.2));
+    g.lineCap = 'round';
+    for (let i = 0; i < veins; i++) {
+      const pos = (i + 0.5) / veins * f + (rnd() - 0.5) * f * 0.08;
+      const amp = f * (0.02 + rnd() * 0.05), wave = s * (0.12 + rnd() * 0.2), ph = rnd() * 6.3;
+      const strong = rnd() < 0.25;
+      g.lineWidth = Math.max(0.8, f * (strong ? 0.035 : 0.05 + rnd() * 0.05));
+      g.strokeStyle = 'rgba(' + vein + ',' + ((strong ? 170 : 70 + Math.floor(rnd() * 60)) / 255).toFixed(2) + ')';
+      const base = b0 + pos, path = new Path2D();
+      for (let x = -8; x <= s + 8; x += 6) {
+        const off = amp * Math.sin(x / wave * 6.283 + ph) + amp * 0.4 * Math.sin(x / (wave * 0.23) + i);
+        const px = across ? x : base + off, py = across ? base + off : x;
+        if (x === -8) path.moveTo(px, py); else path.lineTo(px, py);
+      }
+      g.stroke(path);
+      if (rnd() < 0.33) {
+        g.save();
+        g.translate(across ? 0 : f * 0.06, across ? f * 0.06 : 0);
+        g.strokeStyle = 'rgba(255,224,176,0.12)';
+        g.lineWidth = Math.max(0.6, f * 0.025);
+        g.stroke(path);
+        g.restore();
+      }
+    }
+    g.restore();
+  });
+  // los ingletes de las esquinas, un filo claro por fuera y una línea oscura fina junto a las casillas
+  g.save();
+  g.clip(outer);
+  g.strokeStyle = 'rgba(0,0,0,0.33)';
+  g.lineWidth = Math.max(0.8, f * 0.03);
+  [[0, 0, f, f], [s, 0, s - f, f], [0, s, f, s - f], [s, s, s - f, s - f]].forEach(l => { g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.stroke(); });
+  g.restore();
+  const ew = Math.max(1, f * 0.05);
+  g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = ew;
+  g.beginPath(); g.roundRect(ew / 2, ew / 2, s - ew, s - ew, f * 0.5); g.stroke();
+  const iw = Math.max(1, f * 0.07);
+  g.strokeStyle = 'rgba(20,10,4,0.75)'; g.lineWidth = iw;
+  g.strokeRect(f - iw / 2, f - iw / 2, s - 2 * f + iw, s - 2 * f + iw);
+  frameCache = cv;
+  frameKey = key;
+  return cv;
+}
+
 /** Prepara un lienzo a su tamaño en pantalla (nítido en pantallas de alta densidad); devuelve el contexto. */
 function fitCanvas(cv) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -159,11 +244,8 @@ function drawBoard(cv, o) {
   const frame = Math.round(side * 0.045), sq = (side - 2 * frame) / 8;
   const xy = s => o.flipped ? [7 - (s & 7), s >> 3] : [s & 7, 7 - (s >> 3)];
   g.clearRect(0, 0, cv.width, cv.height);
-  // marco de madera
-  const fr = g.createLinearGradient(0, 0, side, side);
-  fr.addColorStop(0, '#6E4527'); fr.addColorStop(1, '#3F2614');
-  g.fillStyle = fr;
-  g.beginPath(); g.roundRect(0, 0, side, side, frame * 0.5); g.fill();
+  // marco de madera (30/11, como en Android y Windows): caoba de tono medio con su veta, o nogal con los tableros rojizos
+  g.drawImage(frameCanvas(side, frame, ['cerezo', 'caoba', 'palisandro'].includes(boardStyle)), 0, 0);
   // coordenadas
   g.fillStyle = '#EBD7B4';
   g.font = 'bold ' + (frame * 0.62) + 'px -apple-system, system-ui, sans-serif';
