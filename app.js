@@ -1117,13 +1117,18 @@ function layout() {
   const vh = window.innerHeight, vw = document.documentElement.clientWidth;
   const head = document.querySelector('header').offsetHeight;
   const candsH = S.candCount > 0 ? Math.ceil(S.candCount / 2) * 21 : 0;
-  const barW = S.barOn ? 52 : 0;                          // la barra, 46 px (24/11: más ancha para leer la cifra)
+  // la barra: 46 px (24/11: más ancha para leer la cifra); en el móvil 28 px desde el 2/12 (pedido por el usuario: el
+  // tablero y las piezas algo más grandes en el iPhone, aunque la cifra salga más pequeña), y menos margen a los lados
+  const barPx = big ? 46 : 28;
+  const barW = S.barOn ? barPx + 6 : 0;
+  const side = big ? 16 : 8;                              // los márgenes a izquierda y derecha (#top)
   const navH = 36;                                        // las flechas ◀◀ ◀ ▶ ▶▶ debajo del tablero (28/11)
-  let bs = big ? Math.min(vh - head - 30 - 34 - navH - candsH, vw * 0.6 - barW - 20) : Math.min(vw - 16 - barW, vh - head - 14 - 34 - navH - candsH - 150);
+  let bs = big ? Math.min(vh - head - 30 - 34 - navH - candsH, vw * 0.6 - barW - 20) : Math.min(vw - side - barW, vh - head - 14 - 34 - navH - candsH - 150);
   bs = Math.max(220, Math.floor(bs));
   document.documentElement.style.setProperty('--bs', bs + 'px');
+  $('top').style.paddingLeft = $('top').style.paddingRight = big ? '' : side / 2 + 'px';
   $('bar').style.height = bs + 'px';
-  $('bar').style.width = '46px';
+  $('bar').style.width = barPx + 'px';
   $('navRow').style.paddingLeft = barW + 'px';            // (las flechas centradas bajo el tablero, no bajo tablero y barra)
   scheduleRender();
   setTimeout(() => { bar.draw(); scheduleRender(); }, 50);
