@@ -6,6 +6,25 @@
 // hagas; las tomas atrás se hacen en el tablero; sin tablero se juega tocando la pantalla.
 'use strict';
 
+// ---- la versión (2/12: el iPhone seguía con una copia vieja de la página; GitHub Pages deja guardar los archivos 10 min
+// y Safari a veces más). Los <script> de index.html llevan "?v=<versión>" y version.txt dice la última publicada: al
+// abrir la página se pide version.txt sin caché y, si hay una más nueva, se vuelve a cargar con la versión en la
+// dirección (una dirección nueva: no hay nada guardado de ella). Una vez por versión y sesión; solo al abrir, nunca a
+// mitad de partida. (Al publicar: la versión nueva en index.html y en version.txt.)
+const APP_VERSION = (() => { try { return new URL(document.currentScript.src).searchParams.get('v') || ''; } catch (e) { return ''; } })();
+function checkVersion() {
+  fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const v = (t || '').trim();
+    if (!v || v === APP_VERSION || !/^[0-9a-z]+$/i.test(v)) return;
+    let tried = '';
+    try { tried = sessionStorage.getItem('maia-web-version') || ''; } catch (e) { }
+    if (tried === v) return;
+    try { sessionStorage.setItem('maia-web-version', v); } catch (e) { }
+    location.replace(location.pathname + '?v=' + v);
+  }).catch(() => { });
+}
+checkVersion();
+
 ort.env.wasm.numThreads = 1;
 const $ = id => document.getElementById(id);
 const START = Pos.fromFen(START_FEN);
