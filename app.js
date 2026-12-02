@@ -1140,6 +1140,23 @@ function layout() {
   $('bar').style.height = bs + 'px';
   $('bar').style.width = barPx + 'px';
   $('navRow').style.paddingLeft = barW + 'px';            // (las flechas centradas bajo el tablero, no bajo tablero y barra)
+  // (2/12, pedido por el usuario) en el móvil la lista de jugadas va justo debajo de las flechas, tan alta como deja la
+  // pantalla sin quitarle sitio al tablero (y dejando ver el principio del panel); en pantalla grande, en el panel
+  const mh = $('movesHead'), mv = $('moves');
+  if (!big && mh.parentNode !== $('top')) $('navRow').after(mh, mv);
+  if (big && mh.parentNode !== $('panel')) $('palette').after(mh, mv);
+  if (big) mv.style.height = '';
+  else {
+    // at least 3 rows of moves and the panel's top (60 px) in sight: on a short screen the board gives a little
+    let room = vh - head - 6 - bs - navH - 34 - candsH - mh.offsetHeight - 6 - 60;
+    if (room < 84 && bs > 220) {
+      bs = Math.max(220, bs - (84 - Math.floor(room)));
+      document.documentElement.style.setProperty('--bs', bs + 'px');
+      $('bar').style.height = bs + 'px';
+      room = 84;
+    }
+    mv.style.height = Math.max(84, Math.min(240, Math.floor(room))) + 'px';
+  }
   scheduleRender();
   setTimeout(() => { bar.draw(); scheduleRender(); }, 50);
 }
