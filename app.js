@@ -1133,6 +1133,8 @@ $('moves').addEventListener('click', e => {
 
 function endReview() { if (S.review !== -1) { S.review = -1; scheduleRender(); } }
 
+const MOVES_ROWS_PHONE = 4;          // the rows of the list of moves under the board on the phone (2/12)
+
 /** El tamaño del tablero: a todo lo ancho en el móvil, dejando sitio al panel debajo. */
 function layout() {
   const big = window.matchMedia('(min-width: 820px) and (min-aspect-ratio: 1/1)').matches;
@@ -1174,7 +1176,8 @@ function layout() {
       $('bar').style.height = bs + 'px';
       room = 84;
     }
-    mv.style.height = Math.max(84, Math.min(240, Math.floor(room))) + 'px';
+    // (2/12, the user: "menos alto") four rows at most; what is left goes to the panel
+    mv.style.height = Math.max(84, Math.min(MOVES_ROWS_PHONE * 21 + 4, Math.floor(room))) + 'px';
   }
   scheduleRender();
   setTimeout(() => { bar.draw(); scheduleRender(); }, 50);
