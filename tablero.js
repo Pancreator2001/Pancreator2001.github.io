@@ -239,9 +239,10 @@ function fitCanvas(cv) {
 
 /** El tablero (BoardView.java). o: {board (64, a1 = 0), flipped, lit, move [de, a], cands [[de, a]...], last {from, to, label}, sel,
  *  targets (64: adónde puede ir la pieza tocada), drag {from, x, y (px CSS), touch}, overlay} */
+let BOARD_FRAME_K = 0.045;          // the frame's width, a share of the board (narrower on the phone since 2/12: set by app.js)
 function drawBoard(cv, o) {
   const g = fitCanvas(cv), side = Math.min(cv.width, cv.height);
-  const frame = Math.round(side * 0.045), sq = (side - 2 * frame) / 8;
+  const frame = Math.round(side * BOARD_FRAME_K), sq = (side - 2 * frame) / 8;
   const xy = s => o.flipped ? [7 - (s & 7), s >> 3] : [s & 7, 7 - (s >> 3)];
   g.clearRect(0, 0, cv.width, cv.height);
   // marco de madera (30/11, como en Android y Windows): caoba de tono medio con su veta, o nogal con los tableros rojizos
@@ -378,7 +379,7 @@ function squareAt(geo, x, y) {
 
 /** La barra de evaluación (EvalBar.java): se desliza hasta cada valor nuevo. */
 class EvalBar {
-  constructor(cv) { this.cv = cv; this.target = 0.5; this.shown = 0.5; this.score = ''; this.flipped = false; this.active = false; }
+  constructor(cv) { this.cv = cv; this.target = 0.5; this.shown = 0.5; this.score = ''; this.flipped = false; this.active = false; this.showScore = true; }
   set(share, score, flipped, active) {
     this.target = Math.max(0, Math.min(1, share));
     this.score = score || ''; this.flipped = flipped; this.active = active;
@@ -403,7 +404,7 @@ class EvalBar {
     g.restore();
     g.strokeStyle = '#3C2616'; g.lineWidth = 2 * dpr;
     g.beginPath(); g.roundRect(dpr, dpr, w - 2 * dpr, h - 2 * dpr, rad); g.stroke();
-    if (!this.active || !this.score) return;
+    if (!this.active || !this.score || !this.showScore) return;     // (the phone: the figure is under the thin bar, 2/12)
     const whiteAhead = this.shown >= 0.5, atBottom = whiteAhead !== this.flipped;
     g.font = 'bold 100px -apple-system, system-ui, sans-serif';
     const fit = 100 * w * 0.88 / Math.max(1, g.measureText(this.score).width);

@@ -950,6 +950,9 @@ function render() {
   });
   $('bar').style.display = S.barOn ? '' : 'none';
   bar.set(S.lastShare, S.lastScore, S.flipped, S.barOn && (!!v || !legal.length));
+  // (2/12) the phone: the figure under the thin bar, at the left of the arrows
+  const bs = S.barOn && (!!v || !legal.length) ? (S.lastScore || '') : '';
+  if ($('barScore').textContent !== bs) $('barScore').textContent = bs;
   // apertura
   const o = Aperturas.describe(p);
   const WP = '♙︎', BP = '♟︎';                    // (sin el selector, el iPhone los pinta como emoji)
@@ -1118,9 +1121,13 @@ function layout() {
   const head = document.querySelector('header').offsetHeight;
   const candsH = S.candCount > 0 ? Math.ceil(S.candCount / 2) * 21 : 0;
   // la barra: 46 px (24/11: más ancha para leer la cifra); en el móvil desde el 2/12 (pedido por el usuario: el tablero
-  // y las piezas más grandes en el iPhone, aunque la cifra salga más pequeña) 28 px y luego 20, con menos hueco entre
-  // barra y tablero y menos margen a los lados
-  const barPx = big ? 46 : 20;
+  // y las piezas más grandes en el iPhone, aunque la cifra salga más pequeña) 28 px, luego 20 y luego 12, con la cifra
+  // fuera, debajo de la barra (a la izquierda de las flechas), menos hueco entre barra y tablero, menos margen a los
+  // lados y el marco del tablero más estrecho
+  const barPx = big ? 46 : 12;
+  bar.showScore = big;
+  $('barScore').style.display = !big && S.barOn ? 'block' : 'none';
+  BOARD_FRAME_K = big ? 0.045 : 0.034;
   const gap = big ? 6 : 4;
   const barW = S.barOn ? barPx + gap : 0;
   const side = big ? 16 : 6;                              // los márgenes a izquierda y derecha (#top)
