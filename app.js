@@ -1117,11 +1117,14 @@ function layout() {
   const vh = window.innerHeight, vw = document.documentElement.clientWidth;
   const head = document.querySelector('header').offsetHeight;
   const candsH = S.candCount > 0 ? Math.ceil(S.candCount / 2) * 21 : 0;
-  // la barra: 46 px (24/11: más ancha para leer la cifra); en el móvil 28 px desde el 2/12 (pedido por el usuario: el
-  // tablero y las piezas algo más grandes en el iPhone, aunque la cifra salga más pequeña), y menos margen a los lados
-  const barPx = big ? 46 : 28;
-  const barW = S.barOn ? barPx + 6 : 0;
-  const side = big ? 16 : 8;                              // los márgenes a izquierda y derecha (#top)
+  // la barra: 46 px (24/11: más ancha para leer la cifra); en el móvil desde el 2/12 (pedido por el usuario: el tablero
+  // y las piezas más grandes en el iPhone, aunque la cifra salga más pequeña) 28 px y luego 20, con menos hueco entre
+  // barra y tablero y menos margen a los lados
+  const barPx = big ? 46 : 20;
+  const gap = big ? 6 : 4;
+  const barW = S.barOn ? barPx + gap : 0;
+  const side = big ? 16 : 6;                              // los márgenes a izquierda y derecha (#top)
+  $('boardRow').style.gap = gap + 'px';
   const navH = 36;                                        // las flechas ◀◀ ◀ ▶ ▶▶ debajo del tablero (28/11)
   let bs = big ? Math.min(vh - head - 30 - 34 - navH - candsH, vw * 0.6 - barW - 20) : Math.min(vw - side - barW, vh - head - 14 - 34 - navH - candsH - 150);
   bs = Math.max(220, Math.floor(bs));
