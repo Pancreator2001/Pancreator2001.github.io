@@ -120,8 +120,13 @@ class Maia {
   /** La jugada de Maia: la más típica, o con "variedad" una de las que juega la gente de su nivel, tan a
    *  menudo como la juegan (las de al menos el 2 % y la décima parte de la favorita), como en las apps. */
   async move(partida, variety, level = this.level) {
-    const sh = await this.shares(partida, level);
+    let sh = await this.shares(partida, level);
     if (!sh.length) return null;
+    // (3/12, pedido por el usuario: sin tablas por repetición) fuera las jugadas que vuelven a una posición que la partida
+    // ya ha tenido, mientras quede alguna otra: así Maia nunca lleva a la triple repetición
+    const seen = new Set(partida.positions.map(q => q.key()));
+    const fresh = sh.filter(x => !seen.has(partida.pos.play(x.m).key()));
+    if (fresh.length) sh = fresh;
     if (!variety) return sh[0];
     const top = sh[0].p, pool = sh.filter(x => x.p >= Math.max(2, top * 0.1));
     let r = Math.random() * pool.reduce((a, x) => a + x.p, 0);
